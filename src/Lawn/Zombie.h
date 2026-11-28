@@ -392,6 +392,7 @@ public:
 	void                            SetupReanimForLostArm(unsigned int theDamageFlags);
 	bool                            IsSquashTarget(Plant* theExcept);
 	static bool			IsZombotany(ZombieType theZombieType);
+	void							UpdateZombieFlag();
 };
 
 class ZombieDefinition

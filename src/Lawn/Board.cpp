@@ -633,19 +633,19 @@ void Board::PickZombieWaves()
 		int& aZombiePoints = aZombiePicker.mZombiePoints;
 		if (mApp->mGameMode == GameMode::GAMEMODE_CHALLENGE_LAST_STAND)
 		{
-			aZombiePoints = (mChallenge->mSurvivalStage * GetNumWavesPerSurvivalStage() + aWave + 10) * 2 / 4 + 6;
+			aZombiePoints = (mChallenge->mSurvivalStage * GetNumWavesPerSurvivalStage() + aWave + 10) * 2 / 5 + 5;
 		}
 		else if (mApp->IsSurvivalMode() && mChallenge->mSurvivalStage > 0)
 		{
-			aZombiePoints = (mChallenge->mSurvivalStage * GetNumWavesPerSurvivalStage() + aWave) * 2 / 4 + 6;
+			aZombiePoints = (mChallenge->mSurvivalStage * GetNumWavesPerSurvivalStage() + aWave) * 2 / 5 + 5;
 		}
 		else if (mApp->IsAdventureMode() && mApp->HasFinishedAdventure() && mLevel != 5)
 		{
-			aZombiePoints = aWave * 2 / 4 + 6;
+			aZombiePoints = aWave * 2 / 5 + 5;
 		}
 		else
 		{
-			aZombiePoints = aWave / 2 + 6;
+			aZombiePoints = aWave / 3 + 5;
 		}
 
 		if (aIsFlagWave)
@@ -865,13 +865,29 @@ void Board::PickBackground()
 		{
 			mBackground = BackgroundType::BACKGROUND_4_FOG;
 		}
-		else if (mLevel < FINAL_LEVEL)
+		else if (mLevel <= 5 * LEVELS_PER_AREA)
 		{
 			mBackground = BackgroundType::BACKGROUND_5_ROOF;
+			if (mLevel == 50)
+			{
+				mBackground = BackgroundType::BACKGROUND_6_BOSS;
+			}
 		}
-		else if (mLevel == FINAL_LEVEL)
+		else if (mLevel <= 6 * LEVELS_PER_AREA)
 		{
 			mBackground = BackgroundType::BACKGROUND_6_BOSS;
+		}
+		else if (mLevel <= 7 * LEVELS_PER_AREA)
+		{
+			mBackground = BackgroundType::BACKGROUND_3_POOL;
+		}
+		else if (mLevel <= 8 * LEVELS_PER_AREA)
+		{
+			mBackground = BackgroundType::BACKGROUND_1_DAY;
+		}
+		else if (mLevel <= 9 * LEVELS_PER_AREA)
+		{
+			mBackground = BackgroundType::BACKGROUND_2_NIGHT;
 		}
 		else
 		{

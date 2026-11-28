@@ -582,6 +582,10 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 	{
 		mHasObject = true;
 		LoadPlainZombieReanim();
+		ReanimShowPrefix("anim_bucket", RENDER_GROUP_NORMAL);
+		ReanimShowPrefix("anim_hair", RENDER_GROUP_HIDDEN);
+		mHelmType = HelmType::HELMTYPE_PAIL;
+		mHelmHealth = 1100;
 
 		Reanimation* aBodyReanim = mApp->ReanimationGet(mBodyReanimID);
 		Reanimation* aFlagReanim = mApp->AddReanimation(0.0f, 0.0f, 0, ReanimationType::REANIM_FLAG);
@@ -593,6 +597,8 @@ void Zombie::ZombieInitialize(int theRow, ZombieType theType, bool theVariant, Z
 		SetupZombatarFlagReanim(aZombatarRecordIndex);
 
 		mPosX = WIDE_BOARD_WIDTH;
+
+		mPhaseCounter = RandRangeInt(25, 50);
 		break;
 	}
 
@@ -1194,7 +1200,7 @@ void Zombie::PickRandomSpeed()
 		mVelX = 0.4f;
 	}
 	else if (mZombieType == ZombieType::ZOMBIE_DANCER || mZombieType == ZombieType::ZOMBIE_BACKUP_DANCER ||
-		mZombieType == ZombieType::ZOMBIE_POGO || mZombieType == ZombieType::ZOMBIE_FLAG)
+		mZombieType == ZombieType::ZOMBIE_POGO)
 	{
 		mVelX = 0.45f;
 	}
@@ -1206,6 +1212,10 @@ void Zombie::PickRandomSpeed()
 	else if (mZombiePhase == ZombiePhase::PHASE_LADDER_CARRYING || mZombieType == ZombieType::ZOMBIE_SQUASH_HEAD)
 	{
 		mVelX = RandRangeFloat(0.79f, 0.81f);
+	}
+	else if (mZombieType == ZombieType::ZOMBIE_FLAG)
+	{
+		mVelX = 0.87f;
 	}
 	else if (mZombiePhase == ZombiePhase::PHASE_NEWSPAPER_MAD || mZombiePhase == ZombiePhase::PHASE_DOLPHIN_WALKING ||
 		mZombiePhase == ZombiePhase::PHASE_DOLPHIN_WALKING_WITHOUT_DOLPHIN)
@@ -4535,6 +4545,10 @@ void Zombie::UpdateActions()
 	if (mZombieType == ZombieType::ZOMBIE_SQUASH_HEAD)
 	{
 		UpdateZombieSquashHead();
+	}
+	if (mZombieType == ZombieType::ZOMBIE_FLAG)
+	{
+		UpdateZombieFlag();
 	}
 }
 
@@ -10691,4 +10705,17 @@ void Zombie::SetupWaterTrack(const char* theTrackName)
 	aTrackInstance->mIgnoreExtraAdditiveColor = true;
 	aTrackInstance->mIgnoreColorOverride = true;
 	aTrackInstance->mIgnoreClipRect = true;
+}
+
+void Zombie::UpdateZombieFlag()
+{
+	mPhaseCounter--;
+	if (mPhaseCounter <= 0)
+	{
+		Zombie* aZombie = mBoard->AddZombieInRow(ZombieType::ZOMBIE_NORMAL, mRow, mBoard->mCurrentWave);
+		aZombie->mPosX = mPosX + 58;
+		mApp->AddPvzpParticle(aZombie->mPosX + 40, aZombie->mPosY + 40, static_cast<int>(RenderLayer::RENDER_LAYER_TOP), ParticleEffect::PARTICLE_IMITATER_MORPH);
+		mApp->PlayFoley(FoleyType::FOLEY_POLEVAULT);
+		mPhaseCounter = RandRangeInt(275, 350);
+	}
 }
